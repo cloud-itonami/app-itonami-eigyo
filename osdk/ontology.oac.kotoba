@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-eigyo
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.eigyosalespipeline.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-eigyo")
+  (:iri-base "https://itonami.cloud/ns/eigyo-sales-pipeline#")
+
+  (class :eigyo-sales-pipeline/LeadRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:eigyo-sales-pipeline/DomainGovernedArtifact])
+    (:primary-key :eigyo-sales-pipeline/entityId)
+    (:required [:eigyo-sales-pipeline/entityId :eigyo-sales-pipeline/sourceChannel :eigyo-sales-pipeline/contactName :eigyo-sales-pipeline/qualificationScore :eigyo-sales-pipeline/isQualified :eigyo-sales-pipeline/firstContactedAt])
+    (:invariant "A DealRecord may only be created from a LeadRecord where isQualified is true.")
+    (:meaning "Domain invariant ensuring leads are qualified before deal creation"))
+
+  (class :eigyo-sales-pipeline/DealRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:eigyo-sales-pipeline/DomainGovernedArtifact])
+    (:primary-key :eigyo-sales-pipeline/entityId)
+    (:required [:eigyo-sales-pipeline/entityId :eigyo-sales-pipeline/dealStage :eigyo-sales-pipeline/dealValue :eigyo-sales-pipeline/probabilityPercent :eigyo-sales-pipeline/isClosed :eigyo-sales-pipeline/closedAt])
+    (:invariant "A SealedSettlementRecord must have a valid didKey and sealedPayloadHash; settlementAmount must be positive.")
+    (:meaning "Cryptographic integrity invariant for on-chain settlements"))
+
+  (class :eigyo-sales-pipeline/SealedSettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:eigyo-sales-pipeline/DomainGovernedArtifact])
+    (:primary-key :eigyo-sales-pipeline/entityId)
+    (:required [:eigyo-sales-pipeline/entityId :eigyo-sales-pipeline/didKey :eigyo-sales-pipeline/sealedPayloadHash :eigyo-sales-pipeline/ipfsCid :eigyo-sales-pipeline/settlementAmount :eigyo-sales-pipeline/sealedAt])
+    (:invariant "tithePercent must be between 0.0 and 1.0; titheAmount must equal settlementAmount multiplied by tithePercent.")
+    (:meaning "Financial distribution invariant for tithe computation"))
+
+  (class :eigyo-sales-pipeline/TitheDistribution
+    (:extends [:kotoba/Resource])
+    (:implements [:eigyo-sales-pipeline/DomainGovernedArtifact])
+    (:primary-key :eigyo-sales-pipeline/entityId)
+    (:required [:eigyo-sales-pipeline/entityId :eigyo-sales-pipeline/tithePercent :eigyo-sales-pipeline/titheAmount :eigyo-sales-pipeline/isDistributed :eigyo-sales-pipeline/distributedAt])
+    (:invariant "An SfaAuthSession must have expiresAt strictly after issuedAt; expired sessions cannot access DealRecords.")
+    (:meaning "Authentication lifecycle invariant for SFA sessions"))
+
+  (class :eigyo-sales-pipeline/SfaAuthSession
+    (:extends [:kotoba/Resource])
+    (:implements [:eigyo-sales-pipeline/DomainGovernedArtifact])
+    (:primary-key :eigyo-sales-pipeline/entityId)
+    (:required [:eigyo-sales-pipeline/entityId :eigyo-sales-pipeline/sessionTokenHash :eigyo-sales-pipeline/challengeNonce :eigyo-sales-pipeline/isAuthenticated :eigyo-sales-pipeline/issuedAt :eigyo-sales-pipeline/expiresAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An authentication session for the sealed-form SFA (Stage-2) system using did:key challenge-response."))
+
+  (relation :eigyo-sales-pipeline/leadToDeal
+    (:from :eigyo-sales-pipeline/LeadRecord)
+    (:to :eigyo-sales-pipeline/DealRecord)
+    (:foreign-key :eigyo-sales-pipeline/entityId))
+
+  (relation :eigyo-sales-pipeline/dealToSettlement
+    (:from :eigyo-sales-pipeline/DealRecord)
+    (:to :eigyo-sales-pipeline/SealedSettlementRecord)
+    (:foreign-key :eigyo-sales-pipeline/entityId))
+
+  (relation :eigyo-sales-pipeline/settlementToTithe
+    (:from :eigyo-sales-pipeline/SealedSettlementRecord)
+    (:to :eigyo-sales-pipeline/TitheDistribution)
+    (:foreign-key :eigyo-sales-pipeline/entityId))
+
+  (relation :eigyo-sales-pipeline/sessionToDealAccess
+    (:from :eigyo-sales-pipeline/SfaAuthSession)
+    (:to :eigyo-sales-pipeline/DealRecord)
+    (:foreign-key :eigyo-sales-pipeline/entityId))
+
+  (action :eigyo-sales-pipeline/qualify-lead
+    (:target :eigyo-sales-pipeline/LeadRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate a lead against qualification criteria and set isQualified to true."))
+
+  (action :eigyo-sales-pipeline/advance-deal-stage
+    (:target :eigyo-sales-pipeline/DealRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Move a deal to the next pipeline stage and update probabilityPercent."))
+
+  (action :eigyo-sales-pipeline/seal-settlement
+    (:target :eigyo-sales-pipeline/SealedSettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create an E2EE-sealed settlement record with did:key signing and IPFS CID storage."))
+
+  (action :eigyo-sales-pipeline/compute-tithe
+    (:target :eigyo-sales-pipeline/TitheDistribution)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Calculate tithe amount from a settlement record and mark as pending distribution."))
+
+  (action :eigyo-sales-pipeline/issue-auth-challenge
+    (:target :eigyo-sales-pipeline/SfaAuthSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issue a new SFA authentication session with a challenge nonce for did:key verification."))
+
+)

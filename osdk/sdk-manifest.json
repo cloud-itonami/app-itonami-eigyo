@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-eigyo-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiEigyo",
+  "ontologySha256": "307e012550bd88ca10b120dc9c4f44b7e629efefa62d050ca568cb3a3ffea801",
+  "ontologyMetadataSha256": "8e089088ae8729bed06d7f85e70d153d8e22295030b35e8a787f34d52a9fbc57",
+  "sdkTreeSha256": "9b97164eabd7db5850a2c6867387c3caf810b15e4f0a2c79ee1c685a7cd6edde",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "0a45ef7746f3eb18c1be37125021bdb4c0be1160b1b9d1ddc815ffb22f46ba6e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "26914d4f9bffb4fb5292c130b500258d703be2bcc1b491b48884e42687bc1987"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "bd5024fd8c8b3e70561e170c31d11025ac910ab7c6f75b12cf361c909db78420"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceDealStage.ts",
+      "sha256": "afb6fd45187d845069f2a0e93f4af894c52b892d0ad5f94db1f243d28f47e0fd"
+    },
+    {
+      "path": "sdk/ontology/actions/computeTithe.ts",
+      "sha256": "8c3fd21fceaa22a8c9c946e1eb1f626ce660942de0ee84dec36cba98883d1af7"
+    },
+    {
+      "path": "sdk/ontology/actions/issueAuthChallenge.ts",
+      "sha256": "d89f935fd7aebc60d60e18253cdd92ab99202b385edd39ee360088be7736636d"
+    },
+    {
+      "path": "sdk/ontology/actions/qualifyLead.ts",
+      "sha256": "c834ee2d93066c58cd097e6f59aeb69a4fc40a9de3e2d93f0afc4e344601157e"
+    },
+    {
+      "path": "sdk/ontology/actions/sealSettlement.ts",
+      "sha256": "60e0b83d974e99313591b6e48fe80301d5bcd5f157dfb0c3f93434967841741c"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "d3474f0d4da28dadae092ce1390d5c5b9cb651b8553a97b23e5b370faa25357a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f4be30a3192fdb823ac810384276a416b3dcaf0bc43e2c07401adbaaba746053"
+    },
+    {
+      "path": "sdk/ontology/objects/DealRecord.ts",
+      "sha256": "7a393878dfa50c4658fe8ef9359c8b898ecf7cdbf9c18b91b45cec04309ee3b7"
+    },
+    {
+      "path": "sdk/ontology/objects/LeadRecord.ts",
+      "sha256": "24633cc2eeab479f4b1af5fbc2bfb33e1d35130dd1506e0efe838776fe08f80a"
+    },
+    {
+      "path": "sdk/ontology/objects/SealedSettlementRecord.ts",
+      "sha256": "a1e2639c58815fdcac918cf6023c59462ff366278ffe928adcdb90c4e0c7c35a"
+    },
+    {
+      "path": "sdk/ontology/objects/SfaAuthSession.ts",
+      "sha256": "d7b2641e255cee05a7fa36a2f548f05c3f9f09ab5014e2a4e801ea5ebd348e9b"
+    },
+    {
+      "path": "sdk/ontology/objects/TitheDistribution.ts",
+      "sha256": "a549e33ef6fd20bf39ae6ed20a2ae93382b8902631801db8e960f3a9c41882ec"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
