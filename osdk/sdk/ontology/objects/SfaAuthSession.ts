@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DealRecord } from './DealRecord.js';
+import type { SealedSettlementRecord } from './SealedSettlementRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,50 @@ import type {
 
 export namespace SfaAuthSession {
   export type PropertyKeys =
-    | 'challengeNonce'
+    | 'canonicalTargetId'
+    | 'challengeDigest'
     | 'createdAt'
+    | 'didKey'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'expiresAt'
     | 'governanceStatus'
     | 'isAuthenticated'
     | 'issuedAt'
-    | 'sessionTokenHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly accessedDeals: DealRecord.ObjectSet;
+    readonly authorizedSettlements: SealedSettlementRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChallengeNonce'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly challengeNonce: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChallengeDigest'
+     */
+    readonly challengeDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DidKey'
+     */
+    readonly didKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +82,6 @@ export namespace SfaAuthSession {
     /**
      *   property status: active
      *
-     *   display name: 'ExpiresAt'
-     */
-    readonly expiresAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -92,9 +100,15 @@ export namespace SfaAuthSession {
     /**
      *   property status: active
      *
-     *   display name: 'SessionTokenHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sessionTokenHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface SfaAuthSession extends $ObjectTypeDefinition {
     strictProps: SfaAuthSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SfaAuthSession';
-    description: 'An authentication session for the sealed-form SFA (Stage-2) system using did:key challenge-response.';
+    description: 'An authentication session for the Sealed File Archive (SFA) using DID-key challenge/response.';
     displayName: 'SFA Auth Session';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface SfaAuthSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accessedDeals: $ObjectMetadata.Link<DealRecord, true>;
+      authorizedSettlements: $ObjectMetadata.Link<SealedSettlementRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +175,27 @@ export interface SfaAuthSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChallengeNonce'
+       *   display name: 'CanonicalTargetId'
        */
-      challengeNonce: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChallengeDigest'
+       */
+      challengeDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DidKey'
+       */
+      didKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +217,6 @@ export interface SfaAuthSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpiresAt'
-       */
-      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -215,9 +235,15 @@ export interface SfaAuthSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionTokenHash'
+       *   display name: 'OntologyVerificationState'
        */
-      sessionTokenHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

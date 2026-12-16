@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueAuthChallenge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    challengeNonce: {
-      displayName: 'ChallengeNonce';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    challengeDigest: {
+      displayName: 'ChallengeDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -22,6 +28,12 @@ export namespace issueAuthChallenge {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    didKey: {
+      displayName: 'DidKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,12 +53,6 @@ export namespace issueAuthChallenge {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -65,10 +71,16 @@ export namespace issueAuthChallenge {
       nullable: true;
       type: 'timestamp';
     };
-    sessionTokenHash: {
-      displayName: 'SessionTokenHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +98,16 @@ export namespace issueAuthChallenge {
   };
 
   /**
-   * Issue a new SFA authentication session with a challenge nonce for did:key verification.
+   * Issue a DID-key challenge for a new SFA authentication session.
    */
   export interface Params {
-    readonly challengeNonce: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly challengeDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly didKey: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +115,15 @@ export namespace issueAuthChallenge {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isAuthenticated: ActionParam.PrimitiveType<'boolean'>;
 
     readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sessionTokenHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace issueAuthChallenge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Issue a new SFA authentication session with a challenge nonce for did:key verification.
+     * Issue a DID-key challenge for a new SFA authentication session.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueAuthChallenge.Params,
@@ -132,29 +148,31 @@ export namespace issueAuthChallenge {
 }
 
 /**
- * Issue a new SFA authentication session with a challenge nonce for did:key verification.
+ * Issue a DID-key challenge for a new SFA authentication session.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} challengeNonce
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} challengeDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} didKey
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isAuthenticated
  * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
- * @param {ActionParam.PrimitiveType<"string">} sessionTokenHash
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issueAuthChallenge extends ActionDefinition<issueAuthChallenge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueAuthChallenge';
-    description: 'Issue a new SFA authentication session with a challenge nonce for did:key verification.';
+    description: 'Issue a DID-key challenge for a new SFA authentication session.';
     displayName: 'Issue Auth Challenge';
     modifiedEntities: {
       SfaAuthSession: {

@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DealRecord } from './DealRecord.js';
 import type { TitheDistribution } from './TitheDistribution.js';
+import type { SfaAuthSession } from './SfaAuthSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,40 @@ import type {
 
 export namespace SealedSettlementRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didKey'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ipfsCid'
+    | 'isSealed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sealedAt'
-    | 'sealedPayloadHash'
     | 'settlementAmount'
+    | 'settlementDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly settledDeal: $SingleLinkAccessor<DealRecord>;
-    readonly titheAllocations: TitheDistribution.ObjectSet;
+    readonly authorizingSession: $SingleLinkAccessor<SfaAuthSession>;
+    readonly sourceDeal: $SingleLinkAccessor<DealRecord>;
+    readonly tithes: TitheDistribution.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DidKey'
+     *   display name: 'CreatedAt'
      */
-    readonly didKey: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +80,21 @@ export namespace SealedSettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IpfsCid'
+     *   display name: 'IsSealed'
      */
-    readonly ipfsCid: $PropType['string'] | undefined;
+    readonly isSealed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +104,15 @@ export namespace SealedSettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SealedPayloadHash'
-     */
-    readonly sealedPayloadHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'SettlementAmount'
      */
     readonly settlementAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementDigest'
+     */
+    readonly settlementDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface SealedSettlementRecord extends $ObjectTypeDefinition {
     strictProps: SealedSettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SealedSettlementRecord';
-    description: 'An E2EE-encrypted on-chain settlement record created upon deal closure, stored in D1 with did:key authentication.';
+    description: 'An on-chain settlement record sealed with cryptographic attestation upon deal closure.';
     displayName: 'Sealed Settlement Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface SealedSettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      settledDeal: $ObjectMetadata.Link<DealRecord, false>;
-      titheAllocations: $ObjectMetadata.Link<TitheDistribution, true>;
+      authorizingSession: $ObjectMetadata.Link<SfaAuthSession, false>;
+      sourceDeal: $ObjectMetadata.Link<DealRecord, false>;
+      tithes: $ObjectMetadata.Link<TitheDistribution, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +181,15 @@ export interface SealedSettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DidKey'
+       *   display name: 'CreatedAt'
        */
-      didKey: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +217,21 @@ export interface SealedSettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpfsCid'
+       *   display name: 'IsSealed'
        */
-      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
+      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +241,15 @@ export interface SealedSettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SealedPayloadHash'
-       */
-      sealedPayloadHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'SettlementAmount'
        */
       settlementAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementDigest'
+       */
+      settlementDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

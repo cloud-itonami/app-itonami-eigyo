@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceDealStage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     closedAt: {
       displayName: 'ClosedAt';
       multiplicity: false;
@@ -62,14 +68,20 @@ export namespace advanceDealStage {
     isClosed: {
       displayName: 'IsClosed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    probabilityPercent: {
-      displayName: 'ProbabilityPercent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace advanceDealStage {
   };
 
   /**
-   * Move a deal to the next pipeline stage and update probabilityPercent.
+   * Move a deal to the next pipeline stage or mark it as closed.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -105,9 +119,11 @@ export namespace advanceDealStage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isClosed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isClosed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly probabilityPercent: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace advanceDealStage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Move a deal to the next pipeline stage and update probabilityPercent.
+     * Move a deal to the next pipeline stage or mark it as closed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceDealStage.Params,
@@ -132,12 +148,13 @@ export namespace advanceDealStage {
 }
 
 /**
- * Move a deal to the next pipeline stage and update probabilityPercent.
+ * Move a deal to the next pipeline stage or mark it as closed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} dealStage
@@ -146,15 +163,16 @@ export namespace advanceDealStage {
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isClosed]
- * @param {ActionParam.PrimitiveType<"double">} probabilityPercent
+ * @param {ActionParam.PrimitiveType<"boolean">} isClosed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceDealStage extends ActionDefinition<advanceDealStage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceDealStage';
-    description: 'Move a deal to the next pipeline stage and update probabilityPercent.';
+    description: 'Move a deal to the next pipeline stage or mark it as closed.';
     displayName: 'Advance Deal Stage';
     modifiedEntities: {
       DealRecord: {

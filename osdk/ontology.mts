@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-eigyo under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objLeadRecord = defineObject({
   apiName: "LeadRecord",
   displayName: "Lead Record",
   pluralDisplayName: "Lead Records",
-  description: "A prospective business contact tracked through the sales pipeline before deal conversion.",
+  description: "A prospective business contact tracked through the qualification pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceChannel: str(),
     contactName: str(),
+    companyName: str(),
     qualificationScore: int(),
     isQualified: bool(),
-    firstContactedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +154,7 @@ export const objDealRecord = defineObject({
   apiName: "DealRecord",
   displayName: "Deal Record",
   pluralDisplayName: "Deal Records",
-  description: "An active or closed sales opportunity derived from a qualified lead.",
+  description: "An active sales opportunity progressing through defined pipeline stages.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,13 +162,15 @@ export const objDealRecord = defineObject({
     entityId: str(),
     dealStage: str(),
     dealValue: dbl(),
-    probabilityPercent: dbl(),
     isClosed: bool(),
     closedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +180,23 @@ export const objSealedSettlementRecord = defineObject({
   apiName: "SealedSettlementRecord",
   displayName: "Sealed Settlement Record",
   pluralDisplayName: "Sealed Settlement Records",
-  description: "An E2EE-encrypted on-chain settlement record created upon deal closure, stored in D1 with did:key authentication.",
+  description: "An on-chain settlement record sealed with cryptographic attestation upon deal closure.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    didKey: str(),
-    sealedPayloadHash: str(),
-    ipfsCid: str(),
-    settlementAmount: dbl(),
+    settlementDigest: str(),
     sealedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isSealed: bool(),
+    settlementAmount: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,20 +206,23 @@ export const objTitheDistribution = defineObject({
   apiName: "TitheDistribution",
   displayName: "Tithe Distribution",
   pluralDisplayName: "Tithe Distributions",
-  description: "A tithe allocation record computed from deal settlement proceeds per the tithe module logic.",
+  description: "A computed tithe allocation derived from a sealed settlement.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    tithePercent: dbl(),
     titheAmount: dbl(),
+    titheRate: dbl(),
     isDistributed: bool(),
     distributedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,28 +232,30 @@ export const objSfaAuthSession = defineObject({
   apiName: "SfaAuthSession",
   displayName: "SFA Auth Session",
   pluralDisplayName: "SFA Auth Sessions",
-  description: "An authentication session for the sealed-form SFA (Stage-2) system using did:key challenge-response.",
+  description: "An authentication session for the Sealed File Archive (SFA) using DID-key challenge/response.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionTokenHash: str(),
-    challengeNonce: str(),
+    didKey: str(),
+    challengeDigest: str(),
     isAuthenticated: bool(),
     issuedAt: ts(),
-    expiresAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkLeadToDeal = defineLink({
-  apiName: "leadToDeal",
+export const linkQualifiedLeadToDeal = defineLink({
+  apiName: "qualifiedLeadToDeal",
   one: {
     object: objLeadRecord,
     metadata: {
@@ -213,17 +268,17 @@ export const linkLeadToDeal = defineLink({
   toMany: {
     object: objDealRecord,
     metadata: {
-      apiName: "originatingLead",
-      displayName: "originatingLead",
-      pluralDisplayName: "originatingLead",
+      apiName: "sourceLead",
+      displayName: "sourceLead",
+      pluralDisplayName: "sourceLead",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDealToSettlement = defineLink({
-  apiName: "dealToSettlement",
+export const linkClosedDealToSettlement = defineLink({
+  apiName: "closedDealToSettlement",
   one: {
     object: objDealRecord,
     metadata: {
@@ -236,9 +291,9 @@ export const linkDealToSettlement = defineLink({
   toMany: {
     object: objSealedSettlementRecord,
     metadata: {
-      apiName: "settledDeal",
-      displayName: "settledDeal",
-      pluralDisplayName: "settledDeal",
+      apiName: "sourceDeal",
+      displayName: "sourceDeal",
+      pluralDisplayName: "sourceDeal",
       visibility: "NORMAL",
     },
   },
@@ -250,9 +305,9 @@ export const linkSettlementToTithe = defineLink({
   one: {
     object: objSealedSettlementRecord,
     metadata: {
-      apiName: "titheAllocations",
-      displayName: "titheAllocations",
-      pluralDisplayName: "titheAllocations",
+      apiName: "tithes",
+      displayName: "tithes",
+      pluralDisplayName: "tithes",
       visibility: "NORMAL",
     },
   },
@@ -268,39 +323,85 @@ export const linkSettlementToTithe = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSessionToDealAccess = defineLink({
-  apiName: "sessionToDealAccess",
+export const linkAuthSessionToSettlement = defineLink({
+  apiName: "authSessionToSettlement",
   one: {
     object: objSfaAuthSession,
     metadata: {
-      apiName: "accessedDeals",
-      displayName: "accessedDeals",
-      pluralDisplayName: "accessedDeals",
+      apiName: "authorizedSettlements",
+      displayName: "authorizedSettlements",
+      pluralDisplayName: "authorizedSettlements",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDealRecord,
+    object: objSealedSettlementRecord,
     metadata: {
-      apiName: "authenticatingSession",
-      displayName: "authenticatingSession",
-      pluralDisplayName: "authenticatingSession",
+      apiName: "authorizingSession",
+      displayName: "authorizingSession",
+      pluralDisplayName: "authorizingSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "eigyoSalesPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "eigyoSalesPipelineGovernedRecords",
+      displayName: "eigyoSalesPipelineGovernedRecords",
+      pluralDisplayName: "eigyoSalesPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLeadRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "eigyoSalesPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "eigyoSalesPipelineDomainItems",
+      displayName: "eigyoSalesPipelineDomainItems",
+      pluralDisplayName: "eigyoSalesPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLeadRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionQualifyLead = defineCreateObjectAction({
   objectType: objLeadRecord,
   apiName: "qualify-lead",
   displayName: "Qualify Lead",
-  description: "Evaluate a lead against qualification criteria and set isQualified to true.",
+  description: "Evaluate a lead's qualification score and mark it as qualified or disqualified.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceChannel: reqStr(),
     contactName: reqStr(),
+    companyName: reqStr(),
     qualificationScore: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -314,13 +415,13 @@ export const actionAdvanceDealStage = defineCreateObjectAction({
   objectType: objDealRecord,
   apiName: "advance-deal-stage",
   displayName: "Advance Deal Stage",
-  description: "Move a deal to the next pipeline stage and update probabilityPercent.",
+  description: "Move a deal to the next pipeline stage or mark it as closed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     dealStage: reqStr(),
     dealValue: reqDbl(),
-    probabilityPercent: reqDbl(),
+    isClosed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -333,13 +434,13 @@ export const actionSealSettlement = defineCreateObjectAction({
   objectType: objSealedSettlementRecord,
   apiName: "seal-settlement",
   displayName: "Seal Settlement",
-  description: "Create an E2EE-sealed settlement record with did:key signing and IPFS CID storage.",
+  description: "Apply a cryptographic seal to a settlement record, computing its SHA-256 digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    didKey: reqStr(),
-    sealedPayloadHash: reqStr(),
-    ipfsCid: reqStr(),
+    settlementDigest: reqStr(),
+    sealedAt: reqTs(),
+    isSealed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -352,12 +453,12 @@ export const actionComputeTithe = defineCreateObjectAction({
   objectType: objTitheDistribution,
   apiName: "compute-tithe",
   displayName: "Compute Tithe",
-  description: "Calculate tithe amount from a settlement record and mark as pending distribution.",
+  description: "Calculate the tithe amount from a sealed settlement using the configured rate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    tithePercent: reqDbl(),
     titheAmount: reqDbl(),
+    titheRate: reqDbl(),
     isDistributed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -371,12 +472,12 @@ export const actionIssueAuthChallenge = defineCreateObjectAction({
   objectType: objSfaAuthSession,
   apiName: "issue-auth-challenge",
   displayName: "Issue Auth Challenge",
-  description: "Issue a new SFA authentication session with a challenge nonce for did:key verification.",
+  description: "Issue a DID-key challenge for a new SFA authentication session.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionTokenHash: reqStr(),
-    challengeNonce: reqStr(),
+    didKey: reqStr(),
+    challengeDigest: reqStr(),
     isAuthenticated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
