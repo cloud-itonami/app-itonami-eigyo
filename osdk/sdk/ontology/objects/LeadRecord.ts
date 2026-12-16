@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DealRecord } from './DealRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +19,40 @@ import type {
 
 export namespace LeadRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'companyName'
     | 'contactName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstContactedAt'
     | 'governanceStatus'
     | 'isQualified'
+    | 'ontologyVerificationState'
     | 'qualificationScore'
-    | 'sourceChannel'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly deals: DealRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyName'
+     */
+    readonly companyName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +86,6 @@ export namespace LeadRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FirstContactedAt'
-     */
-    readonly firstContactedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -86,15 +98,21 @@ export namespace LeadRecord {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'QualificationScore'
      */
     readonly qualificationScore: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceChannel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceChannel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +155,7 @@ export interface LeadRecord extends $ObjectTypeDefinition {
     strictProps: LeadRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LeadRecord';
-    description: 'A prospective business contact tracked through the sales pipeline before deal conversion.';
+    description: 'A prospective business contact tracked through the qualification pipeline.';
     displayName: 'Lead Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +164,32 @@ export interface LeadRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       deals: $ObjectMetadata.Link<DealRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyName'
+       */
+      companyName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +223,6 @@ export interface LeadRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstContactedAt'
-       */
-      firstContactedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +235,21 @@ export interface LeadRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'QualificationScore'
        */
       qualificationScore: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceChannel'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceChannel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

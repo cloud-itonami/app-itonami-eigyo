@@ -6,7 +6,9 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   DealRecord,
+  RepositoryAnchor,
   LeadRecord,
+  SekaiShushuDomain,
   SealedSettlementRecord,
   SfaAuthSession,
   TitheDistribution,

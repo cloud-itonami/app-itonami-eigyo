@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-eigyo
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.eigyosalespipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-eigyo")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2106)
+    (:md/sha256 "d72e6eed433c77e2b6997eb4c0f704dfa5d7f96cb3c86bf44d226cde37b08414"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7530)
+    (:md/sha256 "048a606d92ebb28529de4af504bd41230849a9e3a17adb0652cd622692ae3f8d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 15805)
+    (:md/sha256 "808a2902a23cbcf8b86ee8d5d7ddab147860412a26c5f5f6e64311bcf7024440"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/sfa.md")
+    (:md/role :doc)
+    (:md/bytes 22548)
+    (:md/sha256 "0ad07460bdb52769ca9a73d2808eb643854db946f176ece37a48acfefc0393bc"))
+
+)

@@ -17,6 +17,7 @@ import type {
 
 export namespace TitheDistribution {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'distributedAt'
     | 'egressPermitted'
@@ -24,8 +25,10 @@ export namespace TitheDistribution {
     | 'executionMode'
     | 'governanceStatus'
     | 'isDistributed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'titheAmount'
-    | 'tithePercent'
+    | 'titheRate'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -34,6 +37,12 @@ export namespace TitheDistribution {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace TitheDistribution {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'TitheAmount'
      */
     readonly titheAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TithePercent'
+     *   display name: 'TitheRate'
      */
-    readonly tithePercent: $PropType['double'] | undefined;
+    readonly titheRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface TitheDistribution extends $ObjectTypeDefinition {
     strictProps: TitheDistribution.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TitheDistribution';
-    description: 'A tithe allocation record computed from deal settlement proceeds per the tithe module logic.';
+    description: 'A computed tithe allocation derived from a sealed settlement.';
     displayName: 'Tithe Distribution';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface TitheDistribution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       sourceSettlement: $ObjectMetadata.Link<SealedSettlementRecord, false>;
@@ -151,6 +172,12 @@ export interface TitheDistribution extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface TitheDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'TitheAmount'
        */
       titheAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TithePercent'
+       *   display name: 'TitheRate'
        */
-      tithePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      titheRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

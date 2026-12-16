@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LeadRecord } from './LeadRecord.js';
 import type { SealedSettlementRecord } from './SealedSettlementRecord.js';
-import type { SfaAuthSession } from './SfaAuthSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +18,7 @@ import type {
 
 export namespace DealRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'closedAt'
     | 'createdAt'
     | 'dealStage'
@@ -28,17 +28,23 @@ export namespace DealRecord {
     | 'executionMode'
     | 'governanceStatus'
     | 'isClosed'
-    | 'probabilityPercent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authenticatingSession: $SingleLinkAccessor<SfaAuthSession>;
-    readonly originatingLead: $SingleLinkAccessor<LeadRecord>;
     readonly settlements: SealedSettlementRecord.ObjectSet;
+    readonly sourceLead: $SingleLinkAccessor<LeadRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +102,15 @@ export namespace DealRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ProbabilityPercent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly probabilityPercent: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +153,7 @@ export interface DealRecord extends $ObjectTypeDefinition {
     strictProps: DealRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DealRecord';
-    description: 'An active or closed sales opportunity derived from a qualified lead.';
+    description: 'An active sales opportunity progressing through defined pipeline stages.';
     displayName: 'Deal Record';
     icon: {
       type: 'blueprint';
@@ -150,20 +162,25 @@ export interface DealRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authenticatingSession: $ObjectMetadata.Link<SfaAuthSession, false>;
-      originatingLead: $ObjectMetadata.Link<LeadRecord, false>;
       settlements: $ObjectMetadata.Link<SealedSettlementRecord, true>;
+      sourceLead: $ObjectMetadata.Link<LeadRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +238,15 @@ export interface DealRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProbabilityPercent'
+       *   display name: 'OntologyVerificationState'
        */
-      probabilityPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

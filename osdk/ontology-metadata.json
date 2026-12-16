@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-deal-stage": {
       "apiName": "advance-deal-stage",
-      "description": "Move a deal to the next pipeline stage and update probabilityPercent.",
+      "description": "Move a deal to the next pipeline stage or mark it as closed.",
       "displayName": "Advance Deal Stage",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "closedAt": {
           "dataType": {
             "type": "timestamp"
@@ -133,16 +142,25 @@
           },
           "description": "",
           "displayName": "IsClosed",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "probabilityPercent": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ProbabilityPercent",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "compute-tithe": {
       "apiName": "compute-tithe",
-      "description": "Calculate tithe amount from a settlement record and mark as pending distribution.",
+      "description": "Calculate the tithe amount from a sealed settlement using the configured rate.",
       "displayName": "Compute Tithe",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -285,6 +312,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "titheAmount": {
           "dataType": {
             "type": "double"
@@ -294,12 +339,12 @@
           "required": true,
           "typeClasses": []
         },
-        "tithePercent": {
+        "titheRate": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "TithePercent",
+          "displayName": "TitheRate",
           "required": true,
           "typeClasses": []
         },
@@ -327,7 +372,7 @@
     },
     "issue-auth-challenge": {
       "apiName": "issue-auth-challenge",
-      "description": "Issue a new SFA authentication session with a challenge nonce for did:key verification.",
+      "description": "Issue a DID-key challenge for a new SFA authentication session.",
       "displayName": "Issue Auth Challenge",
       "operations": [
         {
@@ -336,340 +381,24 @@
         }
       ],
       "parameters": {
-        "challengeNonce": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ChallengeNonce",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "expiresAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExpiresAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "governanceStatus": {
+        "challengeDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isAuthenticated": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAuthenticated",
+          "displayName": "ChallengeDigest",
           "required": true,
           "typeClasses": []
         },
-        "issuedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IssuedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "sessionTokenHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SessionTokenHash",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.issue-auth-challenge",
-      "status": "ACTIVE"
-    },
-    "qualify-lead": {
-      "apiName": "qualify-lead",
-      "description": "Evaluate a lead against qualification criteria and set isQualified to true.",
-      "displayName": "Qualify Lead",
-      "operations": [
-        {
-          "objectTypeApiName": "LeadRecord",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "contactName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ContactName",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "firstContactedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FirstContactedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isQualified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsQualified",
-          "required": false,
-          "typeClasses": []
-        },
-        "qualificationScore": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "QualificationScore",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceChannel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceChannel",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.qualify-lead",
-      "status": "ACTIVE"
-    },
-    "seal-settlement": {
-      "apiName": "seal-settlement",
-      "description": "Create an E2EE-sealed settlement record with did:key signing and IPFS CID storage.",
-      "displayName": "Seal Settlement",
-      "operations": [
-        {
-          "objectTypeApiName": "SealedSettlementRecord",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,13 +497,383 @@
             }
           }
         },
-        "ipfsCid": {
+        "isAuthenticated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAuthenticated",
+          "required": true,
+          "typeClasses": []
+        },
+        "issuedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IssuedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IpfsCid",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
           "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.issue-auth-challenge",
+      "status": "ACTIVE"
+    },
+    "qualify-lead": {
+      "apiName": "qualify-lead",
+      "description": "Evaluate a lead's qualification score and mark it as qualified or disqualified.",
+      "displayName": "Qualify Lead",
+      "operations": [
+        {
+          "objectTypeApiName": "LeadRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "companyName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompanyName",
+          "required": true,
+          "typeClasses": []
+        },
+        "contactName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContactName",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isQualified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsQualified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "qualificationScore": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "QualificationScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.qualify-lead",
+      "status": "ACTIVE"
+    },
+    "seal-settlement": {
+      "apiName": "seal-settlement",
+      "description": "Apply a cryptographic seal to a settlement record, computing its SHA-256 digest.",
+      "displayName": "Seal Settlement",
+      "operations": [
+        {
+          "objectTypeApiName": "SealedSettlementRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isSealed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSealed",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sealedAt": {
@@ -783,15 +882,6 @@
           },
           "description": "",
           "displayName": "SealedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "sealedPayloadHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SealedPayloadHash",
           "required": true,
           "typeClasses": []
         },
@@ -802,6 +892,15 @@
           "description": "",
           "displayName": "SettlementAmount",
           "required": false,
+          "typeClasses": []
+        },
+        "settlementDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SettlementDigest",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -829,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-eigyo under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DealRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1039,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "originatingLead",
+          "apiName": "sourceLead",
           "cardinality": "ONE",
-          "displayName": "originatingLead",
+          "displayName": "sourceLead",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LeadRecord.lead-to-deal.DealRecord",
+          "linkTypeRid": "ri.LeadRecord.qualified-lead-to-deal.DealRecord",
           "objectTypeApiName": "LeadRecord",
           "status": "ACTIVE"
         },
@@ -960,17 +1051,8 @@
           "apiName": "settlements",
           "cardinality": "MANY",
           "displayName": "settlements",
-          "linkTypeRid": "ri.DealRecord.deal-to-settlement.SealedSettlementRecord",
+          "linkTypeRid": "ri.DealRecord.closed-deal-to-settlement.SealedSettlementRecord",
           "objectTypeApiName": "SealedSettlementRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "authenticatingSession",
-          "cardinality": "ONE",
-          "displayName": "authenticatingSession",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SfaAuthSession.session-to-deal-access.DealRecord",
-          "objectTypeApiName": "SfaAuthSession",
           "status": "ACTIVE"
         }
       ],
@@ -978,7 +1060,7 @@
         "aliases": [],
         "apiName": "DealRecord",
         "datasources": [],
-        "description": "An active or closed sales opportunity derived from a qualified lead.",
+        "description": "An active sales opportunity progressing through defined pipeline stages.",
         "displayName": "Deal Record",
         "icon": {
           "color": "#2D72D2",
@@ -988,6 +1070,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DealRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "closedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1096,12 +1190,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "probabilityPercent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ProbabilityPercent",
-            "rid": "ri.DealRecord.probabilityPercent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DealRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DealRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1142,7 +1248,7 @@
     "LeadRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1154,8 +1260,26 @@
           "apiName": "deals",
           "cardinality": "MANY",
           "displayName": "deals",
-          "linkTypeRid": "ri.LeadRecord.lead-to-deal.DealRecord",
+          "linkTypeRid": "ri.LeadRecord.qualified-lead-to-deal.DealRecord",
           "objectTypeApiName": "DealRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.eigyo-sales-pipeline-to-repository-anchor.LeadRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.eigyo-sales-pipeline-to-canonical-parent.LeadRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1163,7 +1287,7 @@
         "aliases": [],
         "apiName": "LeadRecord",
         "datasources": [],
-        "description": "A prospective business contact tracked through the sales pipeline before deal conversion.",
+        "description": "A prospective business contact tracked through the qualification pipeline.",
         "displayName": "Lead Record",
         "icon": {
           "color": "#2D72D2",
@@ -1173,6 +1297,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LeadRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "companyName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompanyName",
+            "rid": "ri.LeadRecord.companyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "contactName": {
             "dataType": {
               "type": "string"
@@ -1233,18 +1381,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstContactedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FirstContactedAt",
-            "rid": "ri.LeadRecord.firstContactedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1269,6 +1405,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LeadRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "qualificationScore": {
             "dataType": {
               "type": "integer"
@@ -1281,12 +1429,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceChannel": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceChannel",
-            "rid": "ri.LeadRecord.sourceChannel",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LeadRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1327,7 +1475,7 @@
     "SealedSettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1336,20 +1484,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "settledDeal",
+          "apiName": "sourceDeal",
           "cardinality": "ONE",
-          "displayName": "settledDeal",
+          "displayName": "sourceDeal",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DealRecord.deal-to-settlement.SealedSettlementRecord",
+          "linkTypeRid": "ri.DealRecord.closed-deal-to-settlement.SealedSettlementRecord",
           "objectTypeApiName": "DealRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "titheAllocations",
+          "apiName": "tithes",
           "cardinality": "MANY",
-          "displayName": "titheAllocations",
+          "displayName": "tithes",
           "linkTypeRid": "ri.SealedSettlementRecord.settlement-to-tithe.TitheDistribution",
           "objectTypeApiName": "TitheDistribution",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authorizingSession",
+          "cardinality": "ONE",
+          "displayName": "authorizingSession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SfaAuthSession.auth-session-to-settlement.SealedSettlementRecord",
+          "objectTypeApiName": "SfaAuthSession",
           "status": "ACTIVE"
         }
       ],
@@ -1357,7 +1514,7 @@
         "aliases": [],
         "apiName": "SealedSettlementRecord",
         "datasources": [],
-        "description": "An E2EE-encrypted on-chain settlement record created upon deal closure, stored in D1 with did:key authentication.",
+        "description": "An on-chain settlement record sealed with cryptographic attestation upon deal closure.",
         "displayName": "Sealed Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1367,24 +1524,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SealedSettlementRecord.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SealedSettlementRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "didKey": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DidKey",
-            "rid": "ri.SealedSettlementRecord.didKey",
+            "displayName": "CreatedAt",
+            "rid": "ri.SealedSettlementRecord.createdAt",
             "status": {
               "type": "active"
             },
@@ -1439,12 +1596,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ipfsCid": {
+          "isSealed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSealed",
+            "rid": "ri.SealedSettlementRecord.isSealed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IpfsCid",
-            "rid": "ri.SealedSettlementRecord.ipfsCid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SealedSettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SealedSettlementRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1463,24 +1644,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sealedPayloadHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SealedPayloadHash",
-            "rid": "ri.SealedSettlementRecord.sealedPayloadHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "settlementAmount": {
             "dataType": {
               "type": "double"
             },
             "displayName": "SettlementAmount",
             "rid": "ri.SealedSettlementRecord.settlementAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SettlementDigest",
+            "rid": "ri.SealedSettlementRecord.settlementDigest",
             "status": {
               "type": "active"
             },
@@ -1521,7 +1702,7 @@
     "SfaAuthSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1530,11 +1711,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "accessedDeals",
+          "apiName": "authorizedSettlements",
           "cardinality": "MANY",
-          "displayName": "accessedDeals",
-          "linkTypeRid": "ri.SfaAuthSession.session-to-deal-access.DealRecord",
-          "objectTypeApiName": "DealRecord",
+          "displayName": "authorizedSettlements",
+          "linkTypeRid": "ri.SfaAuthSession.auth-session-to-settlement.SealedSettlementRecord",
+          "objectTypeApiName": "SealedSettlementRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1542,7 +1723,7 @@
         "aliases": [],
         "apiName": "SfaAuthSession",
         "datasources": [],
-        "description": "An authentication session for the sealed-form SFA (Stage-2) system using did:key challenge-response.",
+        "description": "An authentication session for the Sealed File Archive (SFA) using DID-key challenge/response.",
         "displayName": "SFA Auth Session",
         "icon": {
           "color": "#2D72D2",
@@ -1552,12 +1733,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "challengeNonce": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChallengeNonce",
-            "rid": "ri.SfaAuthSession.challengeNonce",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SfaAuthSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "challengeDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChallengeDigest",
+            "rid": "ri.SfaAuthSession.challengeDigest",
             "status": {
               "type": "active"
             },
@@ -1570,6 +1763,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SfaAuthSession.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "didKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DidKey",
+            "rid": "ri.SfaAuthSession.didKey",
             "status": {
               "type": "active"
             },
@@ -1612,18 +1817,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expiresAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExpiresAt",
-            "rid": "ri.SfaAuthSession.expiresAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1660,12 +1853,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionTokenHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionTokenHash",
-            "rid": "ri.SfaAuthSession.sessionTokenHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SfaAuthSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SfaAuthSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1706,7 +1911,7 @@
     "TitheDistribution": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1728,7 +1933,7 @@
         "aliases": [],
         "apiName": "TitheDistribution",
         "datasources": [],
-        "description": "A tithe allocation record computed from deal settlement proceeds per the tithe module logic.",
+        "description": "A computed tithe allocation derived from a sealed settlement.",
         "displayName": "Tithe Distribution",
         "icon": {
           "color": "#2D72D2",
@@ -1738,6 +1943,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TitheDistribution.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1822,6 +2039,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TitheDistribution.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TitheDistribution.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "titheAmount": {
             "dataType": {
               "type": "double"
@@ -1834,12 +2075,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tithePercent": {
+          "titheRate": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TithePercent",
-            "rid": "ri.TitheDistribution.tithePercent",
+            "displayName": "TitheRate",
+            "rid": "ri.TitheDistribution.titheRate",
             "status": {
               "type": "active"
             },
@@ -1876,54 +2117,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "eigyoSalesPipelineGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "eigyoSalesPipelineGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.eigyo-sales-pipeline-to-repository-anchor.LeadRecord",
+          "objectTypeApiName": "LeadRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "eigyoSalesPipelineDomainItems",
+          "cardinality": "MANY",
+          "displayName": "eigyoSalesPipelineDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.eigyo-sales-pipeline-to-canonical-parent.LeadRecord",
+          "objectTypeApiName": "LeadRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEigyo",
-    "description": "Ontology for the eigyo sales pipeline covering lead qualification, deal stage management, sealed on-chain settlement records, tithe distribution, and SFA authentication.",
-    "displayName": "Eigyo Sales Pipeline Ontology",
+    "description": "Ontology for the eigyo sales pipeline covering lead qualification, deal lifecycle, sealed on-chain settlements, tithe distribution, and SFA authentication sessions.",
+    "displayName": "Eigyo Sales Pipeline",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-eigyo-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeTithe {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,14 +59,26 @@ export namespace computeTithe {
       nullable: false;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     titheAmount: {
       displayName: 'TitheAmount';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    tithePercent: {
-      displayName: 'TithePercent';
+    titheRate: {
+      displayName: 'TitheRate';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -80,9 +98,11 @@ export namespace computeTithe {
   };
 
   /**
-   * Calculate tithe amount from a settlement record and mark as pending distribution.
+   * Calculate the tithe amount from a sealed settlement using the configured rate.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly distributedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
@@ -97,9 +117,13 @@ export namespace computeTithe {
 
     readonly isDistributed: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly titheAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly tithePercent: ActionParam.PrimitiveType<'double'>;
+    readonly titheRate: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace computeTithe {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Calculate tithe amount from a settlement record and mark as pending distribution.
+     * Calculate the tithe amount from a sealed settlement using the configured rate.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeTithe.Params,
@@ -124,12 +148,13 @@ export namespace computeTithe {
 }
 
 /**
- * Calculate tithe amount from a settlement record and mark as pending distribution.
+ * Calculate the tithe amount from a sealed settlement using the configured rate.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [distributedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -137,15 +162,17 @@ export namespace computeTithe {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isDistributed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} titheAmount
- * @param {ActionParam.PrimitiveType<"double">} tithePercent
+ * @param {ActionParam.PrimitiveType<"double">} titheRate
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface computeTithe extends ActionDefinition<computeTithe.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeTithe';
-    description: 'Calculate tithe amount from a settlement record and mark as pending distribution.';
+    description: 'Calculate the tithe amount from a sealed settlement using the configured rate.';
     displayName: 'Compute Tithe';
     modifiedEntities: {
       TitheDistribution: {
