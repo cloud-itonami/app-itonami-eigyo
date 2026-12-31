@@ -15,6 +15,8 @@
 // for D1 (free tier only). No R2, no network: content read/write goes
 // through the yataverse.com protocol only (GET https://yataverse.com/ipfs/<cid>).
 
+import { validateExternalRefs } from "./external-refs.js";
+
 export const OPPORTUNITY_STAGES = ["prospecting", "proposal", "negotiation", "won", "lost"];
 export const TERMINAL_STAGES = ["won", "lost"];
 
@@ -41,7 +43,18 @@ export function createStore() {
 export function createAccount(store, input) {
   const name = String(input?.name ?? "").trim();
   if (!name) return { ok: false, error: "name-required" };
-  const account = { id: newId("account"), name, createdAt: new Date().toISOString() };
+  let externalRefs;
+  if (input?.externalRefs !== undefined) {
+    const check = validateExternalRefs(input.externalRefs);
+    if (!check.ok) return check;
+    externalRefs = check.externalRefs;
+  }
+  const account = {
+    id: newId("account"),
+    name,
+    createdAt: new Date().toISOString(),
+    ...(externalRefs !== undefined ? { externalRefs } : {}),
+  };
   store.accounts.set(account.id, account);
   return { ok: true, account };
 }
@@ -58,6 +71,12 @@ export function createOpportunity(store, input) {
   const accountId = input?.accountId ? String(input.accountId) : null;
   if (!accountId || !store.accounts.has(accountId))
     return { ok: false, error: "account-not-found" };
+  let externalRefs;
+  if (input?.externalRefs !== undefined) {
+    const check = validateExternalRefs(input.externalRefs);
+    if (!check.ok) return check;
+    externalRefs = check.externalRefs;
+  }
   const opportunity = {
     id: newId("opportunity"),
     name,
@@ -68,6 +87,7 @@ export function createOpportunity(store, input) {
     ownerId: String(input?.ownerId ?? ""),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    ...(externalRefs !== undefined ? { externalRefs } : {}),
   };
   store.opportunities.set(opportunity.id, opportunity);
   return { ok: true, opportunity };
