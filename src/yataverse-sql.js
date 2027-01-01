@@ -18,6 +18,7 @@ import {
   isValidBasisCid,
   validateExternalRef,
 } from "./external-refs.js";
+import { isPrivateOrLoopbackHost } from "./private-host.js";
 
 export const DEFAULT_YATAVERSE_SQL_ENDPOINT = "https://yataverse.com/ontology/v2/sql";
 
@@ -28,9 +29,6 @@ const STRICT_CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const WHITESPACE_RE = /\s/;
 const EXCLUDED_HOST_RE = /(?:^|\.)gftd(?:\.|$)/i;
 const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
-const IPV4_MAPPED_HEX_RE = /^(?:0+:){0,5}ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i;
-const IPV4_MAPPED_DOTTED_RE = /^(?:0+:){0,5}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i;
 
 const FORBIDDEN_SQL_KEYWORDS_RE = /\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|MERGE|REPLACE|TRUNCATE|GRANT|REVOKE|VACUUM|COPY|EXEC|EXECUTE|CALL|INTO|LOAD_EXTENSION)\b/i;
 
@@ -75,63 +73,6 @@ function safeDecode(text) {
   }
 }
 
-function isPrivateOrReservedIpv4(ip) {
-  const m = IPV4_RE.exec(ip);
-  if (!m) return false;
-  const a = Number(m[1]);
-  const b = Number(m[2]);
-  const c = Number(m[3]);
-  const d = Number(m[4]);
-  if (a > 255 || b > 255 || c > 255 || d > 255) return true;
-  if (a === 0 || a === 10 || a === 127) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true;
-  if (a === 169 && b === 254) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a >= 224) return true;
-  return false;
-}
-
-function isPrivateOrReservedHost(bareHost) {
-  if (
-    bareHost === "localhost" ||
-    bareHost.endsWith(".localhost") ||
-    bareHost.endsWith(".local") ||
-    bareHost.endsWith(".internal") ||
-    bareHost === "metadata.google.internal" ||
-    bareHost === "metadata.goog" ||
-    bareHost === "instance-data"
-  ) {
-    return true;
-  }
-  if (IPV4_RE.test(bareHost)) {
-    return isPrivateOrReservedIpv4(bareHost);
-  }
-  if (
-    bareHost === "::1" ||
-    bareHost === "::" ||
-    bareHost === "0:0:0:0:0:0:0:1" ||
-    bareHost === "0:0:0:0:0:0:0:0" ||
-    /^fe[89ab][0-9a-f]:/i.test(bareHost) ||
-    /^f[cd][0-9a-f]{2}:/i.test(bareHost)
-  ) {
-    return true;
-  }
-  const normalizedV6 = bareHost.replace(/^::/, "");
-  const mappedDotted = IPV4_MAPPED_DOTTED_RE.exec(normalizedV6);
-  if (mappedDotted) {
-    return isPrivateOrReservedIpv4(mappedDotted[1]);
-  }
-  const mappedHex = IPV4_MAPPED_HEX_RE.exec(normalizedV6);
-  if (mappedHex) {
-    const hi = parseInt(mappedHex[1], 16);
-    const lo = parseInt(mappedHex[2], 16);
-    const ip = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
-    return isPrivateOrReservedIpv4(ip);
-  }
-  return false;
-}
-
 function isValidSqlPath(pathname) {
   if (pathname === "/ontology/v2/sql") return true;
   const prefix = "/ontology/v2/sql/";
@@ -171,8 +112,7 @@ export function validateYataverseSqlEndpoint(endpointUrl = DEFAULT_YATAVERSE_SQL
   if (EXCLUDED_HOST_RE.test(host)) {
     return { ok: false, error: "excluded-host-forbidden" };
   }
-  const bare = host.replace(/^\[|\]$/g, "");
-  if (isPrivateOrReservedHost(bare)) {
+  if (isPrivateOrLoopbackHost(host) || host === "metadata.goog" || host === "instance-data") {
     return { ok: false, error: "ssrf-host-forbidden" };
   }
   if (parsed.protocol !== "https:") {
@@ -485,6 +425,8 @@ export async function queryYataverseSql({
   try {
     response = await fetchImpl(ep.endpoint, {
       method: "POST",
+      // A redirect would lead past the check of the endpoint.
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         accept: "application/json",

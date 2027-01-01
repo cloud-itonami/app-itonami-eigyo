@@ -15,6 +15,15 @@
           "timeoutSec": 900
         }
       ]
+    },
+    {
+      "id": "private-host",
+      "steps": [
+        {
+          "id": "private-host",
+          "run": "node --test test/private-host.test.js test/yataverse-sql.test.js"
+        }
+      ]
     }
   ]
 }
